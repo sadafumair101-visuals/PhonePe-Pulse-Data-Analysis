@@ -1,0 +1,62 @@
+PHONEPE PULSE | DATA VISUALISATION AND EXPLORATION
+India • 2018 Q1 to 2026 Q3 • Calendar quarters
+
+Start with PhonePe_Project_Report.pdf for the written answer, charts, calculations and recommendations.
+
+EXPLORE THE MAP WITHOUT INSTALLING ANYTHING
+
+Open PhonePe_Dashboard.html in a current desktop browser. All figures and map shapes are inside the file. The default view is India, 2026 Q3. The document preview in a messaging app may disable scripts. In that case open the downloaded file directly in your browser.
+
+1. Choose a quarter, a state or union territory, and one of 14 measures. Select 2022 Q4 to explore the quarter in the course link.
+2. Choose the comparison period. The four KPI cards report payments, value, registrations and average payment. The strip below the cards shows the selected measure.
+3. Pick a state on the map or select a ranking row. The region selector also works for small territories. The map and ranking always compare regions across India. The cards, time series, category breakdown and district table reflect the chosen area.
+4. Choose the ranking order and length, change the number of trend quarters, or select a point on the trend. In the district section you can search, sort, set the row limit and export all matches. Select Reset filters to return to the start.
+
+OPEN THE EDITABLE POWER BI PROJECT
+
+1. Extract the whole ZIP to a short Windows path, for example C:\Pulse. Keep PhonePe.pbip beside the PhonePe.Report and PhonePe.SemanticModel folders. Open PhonePe.pbip in a current Power BI Desktop version supporting projects and the enhanced PBIR report format.
+2. Select Home > Refresh to load the embedded tables. The source is a fixed snapshot in the model. No path changes, data gateway, API key or connection to Drive are needed. Refresh reloads this snapshot. It does not download new quarters.
+3. On the India page, select 2026 Q3 and Payments (crore). Clear the state selector. Check the payment count of 4,037.10 crore and the year-on-year increase of 22.31%. Change the metric to Users (crore) to see Uttar Pradesh lead the ranking. The map, ranking and trend use the selected metric. The cards keep their own units.
+4. On the Districts page, set 2026 Q3 and select Karnataka. Bengaluru Urban should lead with 2,281,897,410 payments. Each page has separate controls. The map uses Azure Maps and needs network access and permission to use that visual. If unavailable, use the offline map for geographic exploration.
+5. You can save a local PBIX copy from Power BI Desktop after checking the figures. Nothing has been published online.
+
+WHAT THE FIELDS MEAN
+
+The 14 options cover payment count, payment value, registered users, registered merchants, average payment, payments per registered user, value per registered user, merchants per 1,000 users, and the counts and shares for retail payments, person-to-person transfers and utility payments.
+
+Payment count and rupee value are quarterly flows. Users and merchants are cumulative registrations at quarter end. Do not add these snapshots over time. Active users, retention, fees and company revenue are unavailable. Payments per registered user is a proxy for activity. Category data covers counts only.
+
+Each state-quarter is represented once. District totals live in a separate table so that a join cannot multiply state totals. The two selector tables are intentionally disconnected. Measures read the selected quarter index and indicator. With no quarter selection the measures use the latest quarter. The state and district pages work independently. When comparison data or denominators are missing, the percentage stays blank.
+
+DATA AND REPRODUCIBILITY
+
+Data/State.csv has 1,260 state-quarter records across 36 states and union territories.
+Data/District.csv has 27,411 district-quarter records. Use State and District together when identifying an area. The final quarter has 789 district records.
+Data/India.csv contains 35 national summaries computed from the states and national category counts.
+Data/Checks.csv compares national totals and the values reported in the source's top-state lists. The three difference and three error columns are all zero.
+Data/DistrictChecks.csv compares the published state totals with sums over districts and categories. All count differences are zero. Absolute rupee differences are below ₹0.31 per state-quarter due to source precision.
+Measures.dax contains individual DAX measure definitions for study. They are already in the Power BI model.
+prepare.py recreates the CSVs using Python 3.9 or later and the standard library. Download and extract the Pulse release linked below. From this folder run the following command with the actual path to the extracted folder that contains the data directory.
+
+python prepare.py "C:\path\to\pulse-main" "Rebuilt"
+
+The command regenerates CSVs only. It does not change the embedded project or HTML data. Run python verify.py to check the included tables and embedded model. Missing historical observations remain blank, including 46 merchant observations at state level, one utility count, six district payment observations and 1,885 district merchant observations. The current quarter has complete coverage. The embedded amount columns are rounded to paise. Calculations in the report use source precision before rounding for display.
+
+SOURCE AND TESTING
+
+The course Drive folder was unavailable. The project uses PhonePe's restated public release for all periods. It may differ from older course data. Use a single release when comparing quarters.
+
+PhonePe Pulse, commit 1239e9fa2c930c9a985c8bc9ab7d68da23e0b71c
+https://github.com/PhonePe/pulse/tree/1239e9fa2c930c9a985c8bc9ab7d68da23e0b71c
+The data licence appears in Data/PhonePe-LICENSE.txt.
+
+Offline map based on Vardhan Maps, commit 37c987d, using © OpenStreetMap contributors. The projected geometry in the HTML is available under ODbL 1.0. A point near Kavaratti represents Lakshadweep. Boundaries are illustrative only.
+https://github.com/Vardhan-Systems/vardhan-maps
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+The Power BI project and report definition files passed 29 JSON schema checks. Data was decoded and reconciled independently. Power BI Desktop was unavailable for a live opening or rendering test. Dashboard calculations and filter handlers were tested in JavaScript with simulated controls. Visual browser rendering was not verified here.
+
+Microsoft project documentation
+https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview
+https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-dataset

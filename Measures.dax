@@ -1,0 +1,141 @@
+// States
+Selected quarter =
+MAX(QuarterPick[Index])
+
+// States
+Period shown =
+VAR q = [Selected quarter] RETURN CALCULATE(SELECTEDVALUE(QuarterPick[Quarter]), ALL(QuarterPick), QuarterPick[Index] = q)
+
+// States
+Indicator shown =
+SELECTEDVALUE(MetricPick[Indicator], "Payments (crore)")
+
+// States
+Payment count =
+VAR q = [Selected quarter] RETURN CALCULATE(SUM(States[Volume]), States[Index] = q)
+
+// States
+Payment value =
+VAR q = [Selected quarter] RETURN CALCULATE(SUM(States[Rupees]), States[Index] = q)
+
+// States
+Registered users =
+VAR q = [Selected quarter] RETURN CALCULATE(SUM(States[Users]), States[Index] = q)
+
+// States
+Registered merchants =
+VAR q = [Selected quarter] RETURN CALCULATE(SUM(States[Merchants]), States[Index] = q)
+
+// States
+Retail count =
+VAR q = [Selected quarter] RETURN CALCULATE(SUM(States[Retail]), States[Index] = q)
+
+// States
+P2P count =
+VAR q = [Selected quarter] RETURN CALCULATE(SUM(States[P2P]), States[Index] = q)
+
+// States
+Utility count =
+VAR q = [Selected quarter] RETURN CALCULATE(SUM(States[Utility]), States[Index] = q)
+
+// States
+Payments Cr =
+DIVIDE([Payment count],10000000)
+
+// States
+Value lakh Cr =
+DIVIDE([Payment value],1000000000000)
+
+// States
+Users Cr =
+DIVIDE([Registered users],10000000)
+
+// States
+Average INR =
+DIVIDE([Payment value],[Payment count])
+
+// States
+Payments per registration =
+DIVIDE([Payment count],[Registered users])
+
+// States
+Payments YoY =
+VAR q = [Selected quarter]
+VAR priorValue = CALCULATE(SUM(States[Volume]), States[Index] = q - 4)
+RETURN IF(priorValue > 0, DIVIDE([Payment count] - priorValue, priorValue))
+
+// States
+Value YoY =
+VAR q = [Selected quarter]
+VAR priorValue = CALCULATE(SUM(States[Rupees]), States[Index] = q - 4)
+RETURN IF(priorValue > 0, DIVIDE([Payment value] - priorValue, priorValue))
+
+// States
+Users YoY =
+VAR q = [Selected quarter]
+VAR priorValue = CALCULATE(SUM(States[Users]), States[Index] = q - 4)
+RETURN IF(priorValue > 0, DIVIDE([Registered users] - priorValue, priorValue))
+
+// States
+Payments CAGR 3Y =
+VAR q = [Selected quarter] VAR baseVal = CALCULATE(SUM(States[Volume]), States[Index] = q - 12) RETURN IF(baseVal > 0, POWER(DIVIDE([Payment count], baseVal), 1/3)-1)
+
+// States
+Selected value =
+SWITCH([Indicator shown],
+    "Payments (crore)", DIVIDE([Payment count],10000000),
+    "Value (INR crore)", DIVIDE([Payment value],10000000),
+    "Users (crore)", DIVIDE([Registered users],10000000),
+    "Merchants (lakh)", DIVIDE([Registered merchants],100000),
+    "Average payment (INR)", [Average INR],
+    "Payments per user", [Payments per registration],
+    "Value per user (INR)", DIVIDE([Payment value],[Registered users]),
+    "Merchants per 1000 users", 1000 * DIVIDE([Registered merchants],[Registered users]),
+    "Retail payments (crore)", DIVIDE([Retail count],10000000),
+    "P2P transfers (crore)", DIVIDE([P2P count],10000000),
+    "Utility payments (crore)", DIVIDE([Utility count],10000000),
+    "Retail share (%)", 100 * DIVIDE([Retail count],[Payment count]),
+    "P2P share (%)", 100 * DIVIDE([P2P count],[Payment count]),
+    "Utility share (%)", 100 * DIVIDE([Utility count],[Payment count]),
+    [Payments Cr])
+
+// States
+Trend value =
+VAR pointIndex = SELECTEDVALUE(States[Index])
+VAR lastIndex = [Selected quarter]
+RETURN IF(NOT ISBLANK(pointIndex) && pointIndex <= lastIndex,
+    CALCULATE([Selected value], REMOVEFILTERS(QuarterPick), QuarterPick[Index] = pointIndex))
+
+// Districts
+District payments =
+VAR q = [Selected quarter] RETURN CALCULATE(SUM(Districts[Volume]), Districts[Index] = q)
+
+// Districts
+District value =
+VAR q = [Selected quarter] RETURN CALCULATE(SUM(Districts[Rupees]), Districts[Index] = q)
+
+// Districts
+District users =
+VAR q = [Selected quarter] RETURN CALCULATE(SUM(Districts[Users]), Districts[Index] = q)
+
+// Districts
+District merchants =
+VAR q = [Selected quarter] RETURN CALCULATE(SUM(Districts[Merchants]), Districts[Index] = q)
+
+// Districts
+District value Cr =
+DIVIDE([District value],10000000)
+
+// Districts
+INR per payment =
+DIVIDE([District value],[District payments])
+
+// Districts
+District payments per user =
+DIVIDE([District payments],[District users])
+
+// Districts
+District YoY =
+VAR q = [Selected quarter]
+VAR priorValue = CALCULATE(SUM(Districts[Volume]), Districts[Index] = q - 4)
+RETURN IF(priorValue > 0 && NOT ISBLANK([District payments]), DIVIDE([District payments] - priorValue, priorValue))
